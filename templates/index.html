@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Strength Analyzer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+
+        <h1>Password Strength Analyzer</h1>
+        <p>Check how secure your password is</p>
+
+        <form method="POST">
+
+            <label>Enter Your Password</label>
+
+            <div class="password-box">
+    <input
+        type="password"
+        id="password"
+        name="password"
+        placeholder="Enter password here"
+        autocomplete="off"
+        
+    >
+
+    <button type="button" id="togglePassword">
+        Show
+    </button>
+</div>
+
+            <button type="submit" name="action" value="analyze">
+                Analyze Password
+            </button>
+            <button type="button" id="clearPassword">
+    Clear
+</button>
+
+            <button type="submit" name="action" value="generate">
+                Generate Secure Password
+            </button>
+
+        </form>
+
+        
+{% if result == "empty" %}
+
+    <div class="empty-message">
+    Please enter a password to analyze.
+</div>
+
+{% elif result %}
+
+    <div class="result">
+
+        <h2>Password Analysis Result</h2>
+
+        <h3>
+            Strength:
+            <span class="strength {{ result.strength|lower }}">
+                {{ result.strength }}
+            </span>
+        </h3>
+
+        <p>Score: {{ result.score }} / 5</p>
+
+        <div class="strength-bar">
+            <div class="strength-progress {{ result.strength|lower }}"
+                 style="width: {{ result.score * 20 }}%;">
+            </div>
+        </div>
+
+        <h3>Security Checks</h3>
+
+        <p>Common Password: {{ "Detected" if result.is_common else "Passed" }}</p>
+
+        <p>Repeated Characters: {{ "Detected" if result.has_repeated_chars else "Passed" }}</p>
+
+        <p>Predictable Pattern: {{ "Detected" if result.has_predictable_pattern else "Passed" }}</p>
+
+        <h3>Improvement Suggestions</h3>
+
+        {% if result.suggestions %}
+            {% for suggestion in result.suggestions %}
+                <p>{{ suggestion }}</p>
+            {% endfor %}
+        {% else %}
+            <p>No suggestions available.</p>
+        {% endif %}
+
+    </div>
+
+{% endif %}
+
+{% if generated_password %}
+
+<div class="result">
+
+    <h2>Generated Secure Password</h2>
+
+    <p id="generatedPassword">{{ generated_password }}</p>
+
+    <p>Password Length: {{ generated_password|length }}</p>
+
+    <button type="button" onclick="copyPassword()">
+        Copy Password
+    </button>
+
+    <p id="copyMessage"></p>
+
+</div>
+
+{% endif %}
+
+
+<div class="security-tips">
+
+    <h2>Password Security Tips</h2>
+
+    <ul>
+        <li>Use at least 12 characters in your password.</li>
+        <li>Combine uppercase and lowercase letters.</li>
+        <li>Include numbers and special characters.</li>
+        <li>Avoid common words and predictable patterns.</li>
+        <li>Never share your passwords with others.</li>
+        <li>Use a different password for every account.</li>
+    </ul>
+
+</div>
+
+    </div>
+<script>
+    const passwordInput = document.getElementById("password");
+    const togglePassword = document.getElementById("togglePassword");
+    const clearPassword = document.getElementById("clearPassword");
+
+clearPassword.addEventListener("click", function () {
+    passwordInput.value = "";
+    passwordInput.type = "password";
+    togglePassword.textContent = "Show";
+});
+
+    togglePassword.addEventListener("click", function () {
+
+        if (passwordInput.type === "password") {
+            passwordInput.type = "text";
+            togglePassword.textContent = "Hide";
+        } else {
+            passwordInput.type = "password";
+            togglePassword.textContent = "Show";
+        }
+
+    });
+    function copyPassword() {
+
+    const password = document.getElementById("generatedPassword").textContent;
+
+    navigator.clipboard.writeText(password).then(function() {
+
+        document.getElementById("copyMessage").textContent =
+            "Password copied successfully!";
+
+    });
+
+}
+</script>
+</body>
+</html>
